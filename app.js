@@ -4,12 +4,13 @@
   const ids=['capacity','current','volume','added','target'];
   const defaults={capacity:3000,current:12,volume:750,added:0,target:9,enabled:false};
   const key='liquid-concentration.settings.v3';
+  const roundAdded=n=>Number.isFinite(n)&&n>=0&&n<=100?Math.round((n+Number.EPSILON)*10)/10:n;
   let saved={...defaults};
   try {const data=JSON.parse(localStorage.getItem(key)||'null');if(data){for(const id of ids)if(typeof data[id]==='number'&&Number.isFinite(data[id]))saved[id]=data[id];saved.enabled=data.enabled===true;Concentration.calculate(saved.capacity,saved.current,saved.volume,saved.added,saved.target);}}catch(e){saved={...defaults};}
   const fmt=n=>Number(n.toFixed(4)).toLocaleString('en-GB',{maximumFractionDigits:4});
   const percent=n=>fmt(n)+'%';
   const litres=n=>fmt(n)+' L';
-  const read=()=>Object.fromEntries(ids.map(id=>[id,$(id).valueAsNumber]));
+  const read=()=>Object.fromEntries(ids.map(id=>[id,id==='added'?roundAdded($(id).valueAsNumber):$(id).valueAsNumber]));
   let required=null;
   function updateRanges(v){
     if(Number.isFinite(v.capacity)&&v.capacity>0){
@@ -20,7 +21,7 @@
     }
     for(const id of ['current','volume','added','target'])if(Number.isFinite(v[id]))$(id+'-range').value=String(v[id]);
   }
-  function setValues(v){for(const id of ids)$(id).value=String(v[id]);$('target-enabled').checked=v.enabled;render();}
+  function setValues(v){for(const id of ids)$(id).value=String(id==='added'?roundAdded(v[id]):v[id]);$('target-enabled').checked=v.enabled;render();}
   function hidePlans(){for(const id of ['direct-plan','drain-plan','high-plan'])$(id).hidden=true;required=null;}
   function render(){
     const v=read(),enabled=$('target-enabled').checked;
@@ -43,8 +44,11 @@
     if(r.plan){
       const p=r.plan;$('plan').dataset.kind=p.kind;
       if(p.kind==='direct'){
-        $('plan-text').textContent='Target is achievable with this top-up volume.';
-        $('direct-plan').hidden=false;required=p.required;$('required').textContent=percent(p.required);
+        required=roundAdded(p.required);
+        const roundedFinal=Concentration.calculate(v.capacity,v.current,v.volume,required).final;
+        const approximate=Math.abs(roundedFinal-v.target)>1e-8;
+        $('plan-text').textContent=approximate?'Rounded to 0.1%; expected final concentration: '+percent(roundedFinal)+'.':'Target is achievable with this top-up volume.';
+        $('direct-plan').hidden=false;$('required').textContent=percent(required);
       }else if(p.kind==='drain'){
         $('plan-text').textContent='Topping up alone cannot reach this target.';
         $('drain-plan').hidden=false;$('drain').textContent=litres(p.drain);$('water').textContent=litres(p.water);$('drain-result').textContent=percent(v.target);
@@ -57,6 +61,12 @@
     try{localStorage.setItem(key,JSON.stringify({...v,target:Number.isFinite(v.target)&&v.target>=0&&v.target<=100?v.target:defaults.target,enabled}));}catch(e){}
   }
   for(const id of ids)$(id).addEventListener('input',render);
+  function normaliseAdded(){
+    const n=$('added').valueAsNumber;
+    if(Number.isFinite(n)&&n>=0&&n<=100){$('added').value=String(roundAdded(n));render();}
+  }
+  $('added').addEventListener('change',normaliseAdded);
+  $('added').addEventListener('blur',normaliseAdded);
   for(const id of ['current','volume','added','target'])$(id+'-range').addEventListener('input',e=>{$(id).value=e.target.value;render();});
   $('target-enabled').addEventListener('change',render);
   $('apply').addEventListener('click',()=>{if(required!==null){$('added').value=String(required);render();}});
