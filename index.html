@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1e30">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Liquid Concentration</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./style.css">
+<script src="./calculator.js" defer></script>
+<script src="./app.js" defer></script>
+</head>
+<body>
+<main class="app">
+<header class="top">
+  <div class="identity"><img src="./icons/icon-192.png" alt="" width="38" height="38"><div><h1>Concentration</h1><p>Liquid mixing calculator</p></div></div>
+  <button id="reset" type="button" class="quiet" title="Reset all values">Reset</button>
+</header>
+<section class="panel hero" aria-labelledby="result-label">
+  <div><h2 id="result-label">Final concentration</h2><p>Calculated for a full tank</p></div>
+  <output id="result" aria-live="polite" aria-atomic="true">9%</output>
+</section>
+<section class="panel controls" aria-label="Mixing parameters">
+  <div class="field capacity"><label for="capacity">Tank capacity</label><div class="number"><input id="capacity" type="number" inputmode="decimal" min="0.01" step="any" value="3000"><span>L</span></div></div>
+  <div class="field"><label for="current">Current concentration</label><div class="number"><input id="current" type="number" inputmode="decimal" min="0" max="100" step="any" value="12"><span>%</span></div><input id="current-range" type="range" min="0" max="100" step="0.1" value="12" aria-label="Current concentration"></div>
+  <div class="field"><label for="volume">Added volume</label><div class="number"><input id="volume" type="number" inputmode="decimal" min="0" step="any" value="750"><span>L</span></div><input id="volume-range" type="range" min="0" max="2999" step="1" value="750" aria-label="Added volume in litres"></div>
+  <div class="field"><label for="added">Added concentration</label><div class="number"><input id="added" type="number" inputmode="decimal" min="0" max="100" step="any" value="0"><span>%</span></div><input id="added-range" type="range" min="0" max="100" step="0.1" value="0" aria-label="Added concentration"></div>
+  <p id="error" class="error" role="alert" hidden></p>
+</section>
+<section class="panel composition" aria-labelledby="composition-label">
+  <h2 id="composition-label">Tank composition</h2>
+  <div class="tank" role="img" id="tank" aria-label="Tank composition"><div id="existing-bar"></div><div id="added-bar"></div></div>
+  <div class="legend"><span><i class="dot existing"></i>Existing <strong id="existing-volume">2,250 L</strong></span><span><i class="dot added"></i>Added <strong id="added-volume">750 L</strong></span></div>
+  <div class="limits"><span>Achievable range</span><strong id="limits">9–34%</strong></div>
+</section>
+<section class="panel target-panel" aria-labelledby="target-label">
+  <div class="target-heading"><h2 id="target-label">Target concentration</h2><label class="switch"><input id="target-enabled" type="checkbox" aria-label="Enable target concentration"><span id="target-switch-text">On</span></label></div>
+  <div id="target-body" hidden>
+    <div class="field target-field"><label for="target">Desired concentration</label><div class="number"><input id="target" type="number" min="0" max="100" step="any" inputmode="decimal" value="9"><span>%</span></div><input id="target-range" type="range" min="0" max="100" step="0.1" value="9" aria-label="Desired concentration"></div>
+    <div id="plan" class="plan" aria-live="polite">
+      <p id="plan-text"></p>
+      <div id="direct-plan" hidden><div class="metric"><span>Required added concentration</span><strong id="required">—</strong></div><button id="apply" type="button" class="primary">Apply concentration</button></div>
+      <div id="drain-plan" hidden><h3>Drain &amp; refill</h3><div class="metric"><span>1. Drain existing liquid</span><strong id="drain">—</strong></div><div class="metric"><span>2. Add pure water (total)</span><strong id="water">—</strong></div><div class="metric"><span>Result after refill</span><strong id="drain-result">—</strong></div><p class="note">Drain before topping up. The water volume includes the original top-up. Assumes a well-mixed liquid and a full tank at the end.</p></div>
+      <div id="high-plan" hidden><div class="metric"><span>Minimum top-up at 100%</span><strong id="high-volume">—</strong></div></div>
+    </div>
+  </div>
+</section>
+<footer><span id="offline-status" role="status">Offline setup…</span><span>Full-tank model · v0.3.0</span></footer>
+</main>
+</body>
+</html>
