@@ -9,6 +9,7 @@
   try {const data=JSON.parse(localStorage.getItem(key)||'null');if(data){for(const id of ids)if(typeof data[id]==='number'&&Number.isFinite(data[id]))saved[id]=data[id];saved.enabled=data.enabled===true;Concentration.calculate(saved.capacity,saved.current,saved.volume,saved.added,saved.target);}}catch(e){saved={...defaults};}
   const fmt=n=>Number(n.toFixed(4)).toLocaleString('en-GB',{maximumFractionDigits:4});
   const percent=n=>fmt(n)+'%';
+  const finalPercent=n=>n.toLocaleString('en-GB',{maximumFractionDigits:1})+'%';
   const litres=n=>fmt(n)+' L';
   const read=()=>Object.fromEntries(ids.map(id=>[id,id==='added'?roundAdded($(id).valueAsNumber):$(id).valueAsNumber]));
   let required=null;
@@ -36,7 +37,7 @@
       $('existing-bar').style.width='0%';$('added-bar').style.width='0%';$('tank').setAttribute('aria-label','Invalid parameters');return;
     }
     $('error').hidden=true;
-    $('result').textContent=percent(r.final);
+    $('result').textContent=finalPercent(r.final);
     $('existing-volume').textContent=litres(r.existing);$('added-volume').textContent=litres(v.volume);
     $('existing-bar').style.width=(100*(1-r.share))+'%';$('added-bar').style.width=(100*r.share)+'%';
     $('tank').setAttribute('aria-label','Existing '+litres(r.existing)+', added '+litres(v.volume));
@@ -47,11 +48,11 @@
         required=roundAdded(p.required);
         const roundedFinal=Concentration.calculate(v.capacity,v.current,v.volume,required).final;
         const approximate=Math.abs(roundedFinal-v.target)>1e-8;
-        $('plan-text').textContent=approximate?'Rounded to 0.1%; expected final concentration: '+percent(roundedFinal)+'.':'Target is achievable with this top-up volume.';
+        $('plan-text').textContent=approximate?'Rounded to 0.1%; expected final concentration: '+finalPercent(roundedFinal)+'.':'Target is achievable with this top-up volume.';
         $('direct-plan').hidden=false;$('required').textContent=percent(required);
       }else if(p.kind==='drain'){
         $('plan-text').textContent='Topping up alone cannot reach this target.';
-        $('drain-plan').hidden=false;$('drain').textContent=litres(p.drain);$('water').textContent=litres(p.water);$('drain-result').textContent=percent(v.target);
+        $('drain-plan').hidden=false;$('drain').textContent=litres(p.drain);$('water').textContent=litres(p.water);$('drain-result').textContent=finalPercent(v.target);
       }else if(p.kind==='high'){
         $('plan-text').textContent='Target is too high for this volume. Water cannot increase concentration.';
         if(p.volume!==null&&p.volume<v.capacity){$('high-plan').hidden=false;$('high-volume').textContent=litres(p.volume);}
